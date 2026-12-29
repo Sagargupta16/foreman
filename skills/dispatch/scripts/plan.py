@@ -641,6 +641,15 @@ def cmd_log(project: Path, source: str, log_arg: str | None) -> int:
         costs = [line["cost_usd"] for line in lines if "cost_usd" in line]
         cost = f", est. {sum(costs):.2f} USD at list prices" if costs else ""
         print(f"captured usage: {filled} of {len(lines)} subtasks{cost}")
+        unpriced = sorted(
+            {
+                str(line["resolved_model"])
+                for line in lines
+                if line.get("resolved_model") and "cost_usd" not in line
+            }
+        )
+        if unpriced:
+            print(f'no price for {", ".join(unpriced)}: add it under "rates" in routing.json')
     elif recent:
         print(
             f"captured usage: 0 of {len(lines)} subtasks; {recent} recent agent runs are in the"

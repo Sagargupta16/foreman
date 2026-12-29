@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] - 2026-12-29
+
+- Prices for Sonnet 5.6 and Opus 5.6. Runs on them were logged with tokens
+  and no `cost_usd`, because the rate table only knew the 5.5 models.
+- `plan.py log` names a captured model that has no price, so the next model
+  release does not empty the cost column without a word.
+
 ## [0.4.0] - 2026-11-12
 
 - Writers may not weaken the check. builder, specialist and mechanic must

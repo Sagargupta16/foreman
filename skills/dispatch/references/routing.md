@@ -74,10 +74,10 @@ Keep a subtask off fable when:
 `plan.py check` warns (FM015) when more than `max_top` subtasks (2 by
 default) sit on the top tier of the ladder.
 
-List prices per million tokens, input / output, read 2026-11-10 on
+List prices per million tokens, input / output, read 2026-12-29 on
 platform.claude.com `about-claude/pricing`: Haiku 5.5 $0.10 / $0.50 for
-prompts up to 100,000 tokens, Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20,
-Fable 5.2 $8 / $40. Opus costs twice Sonnet and Fable twice Opus.
+prompts up to 100,000 tokens, Sonnet 5.6 $2 / $10, Opus 5.6 $4 / $20,
+Fable 5.2 $8 / $40. The 5.5 models cost the same as their 5.6 successors. Opus costs twice Sonnet and Fable twice Opus.
 
 ## The failure ladder
 
