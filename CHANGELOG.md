@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.2] - 2026-12-31
+
+- Docs: the README opens with an animated picture of the install and the
+  first task, drawn by `scripts/install_svg.py` from the manifests, the
+  agents, the routing and what `plan.py check` prints for the example plan.
+  Install has one section per case (one line, inside a session, the
+  recorder option, a clone, update, remove), and long parts fold.
+- Docs: the README said that the dispatch turn always runs on Sonnet. A
+  skill's `model` applies when you type `/foreman:dispatch`; when Claude
+  loads the skill by itself, the session keeps its model.
+- Docs: on Amazon Bedrock, Google Cloud's Agent Platform and Microsoft
+  Foundry only `haiku` still resolves to an older model by default.
+
 ## [0.4.1] - 2026-12-29
 
 - Prices for Sonnet 5.6 and Opus 5.6. Runs on them were logged with tokens
