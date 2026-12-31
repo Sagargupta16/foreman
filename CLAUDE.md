@@ -32,6 +32,7 @@ node tests/workflow_harness.mjs .scratch/feature.js build-api   # build-api fail
 - `skills/dispatch/routing.json` is the one source of truth for kind, agent, model, effort and tool profile. An agent file must match it (`check.py` FC009), so change both together.
 - `rates` in `routing.json` are Anthropic list prices read on `rates.read`; re-read the pricing page before changing them. A run on a model with no rate key logs tokens but no cost, and says so.
 - The README figure (`docs/how-it-works/*.svg`) is drawn from data written into `scripts/how_it_works_svg.py`. A change to `routing.json`, the agent roster or `examples/feature-plan.json` needs the same change there and a rerun; never hand-edit the SVGs.
+- The install picture (`docs/readme/install-*.svg`) is drawn by `scripts/install_svg.py`, which reads the manifests, agents, skills, routing and example plan and stops when they no longer fit; rerun it after a change to any of them, never hand-edit the SVGs.
 - Every PR adds a `CHANGELOG.md` entry under a concrete version; a release also bumps the version in both manifests.
 
 ## Gotchas
