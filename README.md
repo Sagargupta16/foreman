@@ -19,8 +19,8 @@ claude plugin install foreman --marketplace Sagargupta16/foreman
 ```
 
 Start a new session and give `/foreman:dispatch` a task. The plan comes first:
-which agent does what, on which model, in which wave. A task that is one unit
-of work gets no agents and is done inline, because delegation costs tokens.
+which agent does what, on which model, in which wave. A small task that is one
+unit of work gets no agents and is done inline, because delegation costs tokens.
 
 **[How a task runs](#how-a-task-runs)** | **[The agents](#agents)** | **[Install, update, remove](#install)** | **[Use](#use)** | **[Run log](#run-log-and-tune-hints)** | **[Make your own agents](#make-your-own-agents)**
 
@@ -37,8 +37,8 @@ of work gets no agents and is done inline, because delegation costs tokens.
 
 1. **The plan comes from a template.** Each subtask gets a goal, the files it
    may write, what it waits for and the one check that proves it.
-2. **A script checks the plan before any agent starts.** Two agents that would
-   write the same file, a missing check or a model changed without a reason
+2. **A script checks the plan before any agent starts.** Two agents in one wave
+   that own the same file, a missing check or a model changed without a reason
    stop it.
 3. **Each wave runs in parallel**, and its results feed the next one. A subtask
    that fell short gets one more try, with more effort or on a larger model.
@@ -175,7 +175,7 @@ prints its three waves.
 claude plugin install foreman --marketplace Sagargupta16/foreman
 ```
 
-This needs Claude Code 2.1.275 or later. It ends with `1 userConfig option not
+This needs Claude Code 2.1.292 or later. It ends with `1 userConfig option not
 yet set`. That is the recorder below: it is optional and off by default. Start
 a new session, or run `/reload-plugins` in one that is already open.
 
@@ -376,8 +376,8 @@ and `permissionMode` in a plugin agent. `scaffold.py lint` reports each one.
 - **Cost.** Anthropic measured multi-agent systems at about [15 times the
   tokens of a chat](https://www.anthropic.com/engineering/multi-agent-research-system).
   foreman spends them on the parts that need them: scouts and mechanics run
-  below Opus, so does the coordinator when you call `/foreman:dispatch` by
-  name, and the report shows the model mix.
+  below Opus, so does the turn you start with `/foreman:dispatch`, and the
+  report shows the model mix.
 
 <details>
 <summary><b>Providers, Fable, effort and one forced model</b></summary>

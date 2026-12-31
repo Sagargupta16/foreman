@@ -86,8 +86,8 @@ COMMAND = f"claude plugin install {NAME} --marketplace " + MANIFEST["repository"
 assert COMMAND in (ROOT / "README.md").read_text(encoding="utf-8"), "README has another command"
 assert len(MANIFEST["userConfig"]) == 1, "the last terminal line speaks of one option"
 PRINTED = [
-    ("ok", f"Successfully added marketplace: {MARKET} (declared in user settings)"),
-    ("ok", f"Successfully installed plugin: {NAME}@{MARKET} (scope: user)"),
+    ("ok", f"Added marketplace: {MARKET} (declared in user settings)"),
+    ("ok", f"Installed plugin: {NAME}@{MARKET} (scope: user)"),
     ("out", "1 userConfig option not yet set"),
 ]
 
