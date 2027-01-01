@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.3] - 2027-01-01
+
+- `plan.py check` fails two subtasks of one wave that own the same file under
+  two spellings (`src//a`, `src/./a`, `lib/../src/a`, or on Windows a
+  different case). These passed before.
+- `plan.py check` warns (FM017) when an `owns` path is absolute or leaves the
+  project, and keeps every cell of its table on one line.
+- `scaffold.py agent` refuses a name that is a path, so it writes only inside
+  `--dest`.
+- On Windows, `scaffold.py plugin` looks up the author with the `git` on PATH,
+  not with a program in the current folder.
+- Docs: "read-only" agents have no Edit or Write but do have Bash; SECURITY.md
+  and the README say so.
+- CI actions are pinned to commit SHAs.
+
 ## [0.4.2] - 2026-12-31
 
 - Docs: the README opens with an animated picture of the install and the

@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -249,6 +250,8 @@ def agent_text(
 
 
 def git_user() -> str:
+    # on Windows a bare "git" would otherwise run a git.exe that sits in the current folder
+    os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     try:
         out = subprocess.run(
             ["git", "config", "user.name"], capture_output=True, text=True, check=False
@@ -259,6 +262,8 @@ def git_user() -> str:
 
 
 def cmd_agent(args: argparse.Namespace) -> int:
+    if Path(args.name).name != args.name or "\\" in args.name:
+        raise SystemExit(f"agent name {args.name!r} must be a file name, not a path")
     path = Path(args.dest) / f"{args.name}.md"
     write(
         path,

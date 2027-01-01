@@ -18,6 +18,11 @@ Realistic concerns:
    and Write; their briefs limit them to their `owns` paths, and the foreman
    checks `git status` after each wave, but the boundary is an instruction,
    not a sandbox.
+   The same holds for "read-only": scout, researcher, reviewer, verifier,
+   architect and debugger have no Edit or Write, but they do have Bash, which
+   can change files. What stops them is their instructions and your Claude
+   Code permission settings. researcher also has WebFetch and WebSearch, so
+   it reads untrusted pages with a shell at hand.
 3. **Project extensions** (`.claude/foreman/routing.json`) can route work to
    any agent name, including one from another plugin.
 4. **Manifests** could declare unexpected components if the repo were

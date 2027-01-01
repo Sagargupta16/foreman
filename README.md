@@ -125,6 +125,10 @@ read 2026-12-31).
 | [`foreman:debugger`](agents/debugger.md) | opus | high | reproduce, root cause, the fix and its files (read-only) |
 | [`foreman:specialist`](agents/specialist.md) | fable | high | one tangled unit end to end: investigate, decide, change, prove |
 
+"Read-only" means no Edit or Write tool. Those agents still have Bash, so it
+is an instruction backed by your permission settings, not a sandbox (see
+[SECURITY.md](SECURITY.md)).
+
 The rule behind the tiers: Haiku when the brief can spell out the exact
 steps, Sonnet when the goal is clear and the agent picks the steps, Opus when
 the agent has to work out what the goal means, Fable when one long chain of
