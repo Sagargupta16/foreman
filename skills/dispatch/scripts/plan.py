@@ -172,7 +172,10 @@ def waves_of(items: list[dict]) -> tuple[list[list[str]], list[str]]:
 
 def norm(path: str) -> str:
     # one spelling per file, so "src//a", "src/./a" and "lib/../src/a" cannot pass as different
-    return posixpath.normpath(path.replace("\\", "/").strip())
+    path = path.replace("\\", "/").strip()
+    if os.name == "nt":  # Windows drops a name's trailing dots and spaces
+        path = "/".join(p if p in (".", "..") else p.rstrip(". ") or p for p in path.split("/"))
+    return posixpath.normpath(path)
 
 
 def prefix(path: str) -> str:
@@ -187,7 +190,7 @@ def inside(path: str, folder: str) -> bool:
 def overlap(a: str, b: str) -> str | None:
     """'same' when the two owns entries certainly share a path, 'maybe' for two loose globs."""
     a, b = norm(a), norm(b)
-    if os.name == "nt":  # Windows opens one file for both spellings
+    if os.name == "nt" or sys.platform == "darwin":  # one file for both spellings there
         a, b = a.casefold(), b.casefold()
     ga, gb = any(c in a for c in GLOB), any(c in b for c in GLOB)
     if a == b:
@@ -449,7 +452,7 @@ def cmd_check(project: Path, source: str, as_json: bool) -> int:
     mix = Counter(s["model"] for s in report["subtasks"])
     models = ", ".join(f"{m} {mix[m]}" for m in ("haiku", "sonnet", "opus", "fable") if mix[m])
     print(
-        f"plan: {plan.get('template', 'custom')} | {len(subs)} subtasks"
+        f"plan: {cell(plan.get('template', 'custom'))} | {len(subs)} subtasks"
         f" | {len(report['waves'])} waves | models: {models or '-'}"
     )
     if rows:
@@ -465,7 +468,7 @@ def cmd_check(project: Path, source: str, as_json: bool) -> int:
     ):
         if found:
             print(f"{label}:")
-            print("\n".join(f"  {line}" for line in found))
+            print("\n".join(f"  {cell(line)}" for line in found))
     n_err = len(report["errors"])
     print(f"result: {'ok' if not n_err else f'{n_err} error' + 's' * (n_err > 1)}")
     return 1 if n_err else 0
