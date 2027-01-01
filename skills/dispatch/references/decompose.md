@@ -110,7 +110,8 @@ that reads the routing).
 Warnings: a wave wider than `max_wave` (FM011), a one-subtask plan
 below the top tier (FM012), an agent no route names (FM013), a template hint
 left in (FM014), more than `max_top` subtasks on the top tier (FM015), two
-globs that may overlap (FM009).
+globs that may overlap (FM009), an `owns` path that is absolute or leaves the
+project (FM017).
 
 Without Python, check the same rules by hand before launching: unique ids,
 disjoint `owns` per wave, every writer owns something, every subtask has a

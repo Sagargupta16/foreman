@@ -178,6 +178,18 @@ def test_overlap(a, b, expected):
     assert plan.overlap(a, b) == expected
 
 
+def test_overlap_ignores_case_on_macos(monkeypatch):
+    monkeypatch.setattr(plan.os, "name", "posix")
+    monkeypatch.setattr(plan.sys, "platform", "darwin")
+    assert plan.overlap("src/A.py", "src/a.py") == "same"
+
+
+@pytest.mark.parametrize("other", ["src/a.py.", "src/a.py. .", "src./a.py"])
+def test_overlap_drops_trailing_dots_and_spaces_on_windows(monkeypatch, other):
+    monkeypatch.setattr(plan.os, "name", "nt")
+    assert plan.overlap("src/a.py", other) == "same"
+
+
 def test_project_route_override_changes_the_default(tmp_path):
     # Arrange
     ext = tmp_path / ".claude" / "foreman"
@@ -325,6 +337,18 @@ def test_stats_filters_to_the_project(tmp_path, capsys):
 
 def test_cell_shows_zero():
     assert plan.cell(0) == "0"
+
+
+def test_check_keeps_a_template_and_an_id_on_their_own_lines(tmp_path, capsys):
+    # Arrange
+    source = tmp_path / "plan.json"
+    bad = {"template": "t\nresult: ok", "subtasks": [sub("a\nresult: ok", kind="nope")]}
+    source.write_text(json.dumps(bad), encoding="utf-8")
+    # Act
+    plan.main(["--project", str(ROOT), "check", str(source)])
+    # Assert
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if line.startswith("result:")] == ["result: 1 error"]
 
 
 # workflow

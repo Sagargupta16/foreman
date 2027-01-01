@@ -38,6 +38,7 @@ check rules (E = error, exit 1; W = warning):
   FM014 W template hint (fan_out, skip_when) left in the plan
   FM015 W more than max_top subtasks on the top tier of the ladder
   FM016 E project routing.json is not a JSON object, or max_wave or max_top is not a whole number
+  FM017 W an owns path is absolute or leaves the project
 
 An "after" entry matches a subtask id, or every id that starts with it plus "-"
 (after: ["build"] waits for build-api and build-ui). "owns", "reads" and "after" take a
@@ -55,6 +56,7 @@ import datetime
 import fnmatch
 import json
 import os
+import posixpath
 import re
 import statistics
 import sys
@@ -65,6 +67,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 PLUGIN = SKILL.parent.parent
 GLOB = "*?["
+OUTSIDE = re.compile(r"^(/|~|[A-Za-z]:|\.\.(/|$))")  # an owns path that is not under the project
 STATUSES = ("done", "partial", "blocked", "failed", "skipped", "inline")
 MIN_SAMPLES = 5  # stats gives no tune hint for a kind x model with fewer logged subtasks
 MAX_LOG_LINES = 5000  # the run log keeps its newest lines
@@ -168,10 +171,11 @@ def waves_of(items: list[dict]) -> tuple[list[list[str]], list[str]]:
 
 
 def norm(path: str) -> str:
+    # one spelling per file, so "src//a", "src/./a" and "lib/../src/a" cannot pass as different
     path = path.replace("\\", "/").strip()
-    while path.startswith("./"):
-        path = path[2:]
-    return path.rstrip("/") or "."
+    if os.name == "nt":  # Windows drops a name's trailing dots and spaces
+        path = "/".join(p if p in (".", "..") else p.rstrip(". ") or p for p in path.split("/"))
+    return posixpath.normpath(path)
 
 
 def prefix(path: str) -> str:
@@ -186,6 +190,8 @@ def inside(path: str, folder: str) -> bool:
 def overlap(a: str, b: str) -> str | None:
     """'same' when the two owns entries certainly share a path, 'maybe' for two loose globs."""
     a, b = norm(a), norm(b)
+    if os.name == "nt" or sys.platform == "darwin":  # one file for both spellings there
+        a, b = a.casefold(), b.casefold()
     ga, gb = any(c in a for c in GLOB), any(c in b for c in GLOB)
     if a == b:
         return "same"
@@ -267,6 +273,13 @@ def check_plan(plan, routing: dict) -> dict:
             errors.append(f"FM007 {sid}: {kind} is read-only but owns {sub['owns']}")
         if sub["writes"] and not sub["owns"]:
             errors.append(f"FM008 {sid}: {kind} writes files but owns nothing")
+        for path in sub["owns"]:
+            if OUTSIDE.match(path):
+                warnings.append(
+                    f"FM017 {sid}: owns {path!r}, which is absolute or leaves the project; the"
+                    " git status ownership check cannot see outside it, so use a path relative to"
+                    " the project root"
+                )
         if not str(raw.get("verify", "")).strip():
             errors.append(f"FM010 {sid}: no verify")
         if sub["agent"] and sub["agent"] not in known_agents:
@@ -360,7 +373,8 @@ def chain(template: dict) -> str:
 def cell(value) -> str:
     if isinstance(value, list):
         value = ", ".join(value)
-    return "-" if value in (None, "") else str(value).replace("|", "/")
+    # one line per cell: a newline in plan text must not add rows or lines under the table
+    return "-" if value in (None, "") else " ".join(str(value).split()).replace("|", "/")
 
 
 def table(rows: list[list], head: list[str]) -> str:
@@ -438,7 +452,7 @@ def cmd_check(project: Path, source: str, as_json: bool) -> int:
     mix = Counter(s["model"] for s in report["subtasks"])
     models = ", ".join(f"{m} {mix[m]}" for m in ("haiku", "sonnet", "opus", "fable") if mix[m])
     print(
-        f"plan: {plan.get('template', 'custom')} | {len(subs)} subtasks"
+        f"plan: {cell(plan.get('template', 'custom'))} | {len(subs)} subtasks"
         f" | {len(report['waves'])} waves | models: {models or '-'}"
     )
     if rows:
@@ -454,7 +468,7 @@ def cmd_check(project: Path, source: str, as_json: bool) -> int:
     ):
         if found:
             print(f"{label}:")
-            print("\n".join(f"  {line}" for line in found))
+            print("\n".join(f"  {cell(line)}" for line in found))
     n_err = len(report["errors"])
     print(f"result: {'ok' if not n_err else f'{n_err} error' + 's' * (n_err > 1)}")
     return 1 if n_err else 0
